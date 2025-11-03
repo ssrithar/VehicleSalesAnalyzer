@@ -14,6 +14,7 @@ A Python program that analyzes vehicle sales data from CSV files, computing grou
 
 - Python 3.11+
 - pandas 2.3.3+
+- py-linq 1.4.0+
 
 ## Installation
 
@@ -21,8 +22,17 @@ The project uses `uv` for dependency management. Dependencies are automatically 
 
 To install dependencies manually:
 ```bash
-pip install pandas
+pip install pandas py-linq
 ```
+
+## Implementation
+
+The project provides two implementations for computing statistics:
+
+1. **Pandas Implementation** (`analyze_vehicle_sales`): Uses pandas DataFrame operations for efficient data analysis
+2. **py-linq Implementation** (`analyze_with_py_linq`): Uses LINQ-style operators for functional data processing
+
+Both methods produce identical results and are demonstrated in the program output.
 
 ## Usage
 

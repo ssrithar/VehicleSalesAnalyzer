@@ -17,6 +17,11 @@ The project is fully functional with:
 - Workflow configured to run the analyzer
 
 ## Recent Changes
+- **2025-11-03**: Added py-linq implementation
+  - Added `analyze_with_py_linq` function using LINQ-style operators
+  - Integrated py-linq analysis into main program output
+  - Both pandas and py-linq implementations produce identical results
+  - Updated README with implementation details
 - **2025-10-27**: Initial project creation
   - Created `analyze_sales.py` with pandas-based data analysis
   - Added sample CSV file with 18 vehicle records
@@ -35,15 +40,29 @@ The project is fully functional with:
 - Python 3.11
 - pandas 2.3.3
 - numpy 2.3.4 (pandas dependency)
+- py-linq 1.4.0
 
 ### How It Works
+
+The analyzer provides two implementations for computing statistics:
+
+**Pandas Implementation (`analyze_vehicle_sales`):**
 1. Reads CSV file with required columns: Year, Make, Model, Selling Price
 2. Validates data and removes any rows with missing values
-3. Groups data by Year, Make, and Model
-4. Computes:
-   - Number of vehicles per group
-   - Average selling price per group
-5. Displays formatted results with summary statistics
+3. Groups data by Year, Make, and Model using pandas groupby
+4. Computes number of vehicles and average selling price per group
+5. Returns a DataFrame with sorted results
+
+**py-linq Implementation (`analyze_with_py_linq`):**
+1. Reads the same CSV data
+2. Converts DataFrame to list of dictionaries
+3. Uses LINQ-style functional operators:
+   - `group_by` to group by Year, Make, and Model
+   - `select` to compute count and average price
+   - `order_by` to sort results
+4. Returns a list of dictionaries with identical results
+
+Both implementations produce the same output, demonstrating different approaches to data analysis in Python.
 
 ## Usage
 
