@@ -1,6 +1,6 @@
 import pandas as pd
 import sys
-from py_linq import Enumerable
+import py_linq
 
 def analyze_vehicle_sales(csv_file):
     """
@@ -48,57 +48,6 @@ def analyze_vehicle_sales(csv_file):
         print(f"Error processing file: {str(e)}")
         return None, None
 
-def analyze_with_py_linq(csv_file):
-    """
-    Analyze vehicle sales data using py-linq.
-    
-    Args:
-        csv_file: Path to the CSV file containing vehicle sales data
-    
-    Returns:
-        List of dictionaries with grouped statistics or None on error
-    """
-    try:
-        # Read the CSV file
-        df = pd.read_csv(csv_file)
-        
-        # Validate required columns
-        required_columns = ['Year', 'Make', 'Model', 'Selling Price']
-        missing_columns = [col for col in required_columns if col not in df.columns]
-        
-        if missing_columns:
-            print(f"Error: Missing required columns: {', '.join(missing_columns)}")
-            return None
-        
-        # Remove any rows with missing values in key columns
-        df_clean = df.dropna(subset=required_columns)
-        
-        # Convert DataFrame to list of dictionaries for py-linq
-        records = df_clean.to_dict('records')
-        
-        # Use py-linq to group and compute statistics
-        results = (Enumerable(records)
-                   .group_by(key_names=['Year', 'Make', 'Model'],
-                             key=lambda x: [x['Year'], x['Make'], x['Model']])
-                   .select(lambda g: {
-                       'Year': g.key.Year,
-                       'Make': g.key.Make,
-                       'Model': g.key.Model,
-                       'Number_of_Vehicles': g.count(),
-                       'Average_Selling_Price': round(g.avg(lambda x: x['Selling Price']), 2)
-                   })
-                   .order_by(lambda x: (x['Year'], x['Make'], x['Model']))
-                   .to_list())
-        
-        return results
-    
-    except FileNotFoundError:
-        print(f"Error: File '{csv_file}' not found.")
-        return None
-    except Exception as e:
-        print(f"Error processing file: {str(e)}")
-        return None
-
 def main():
     # Default CSV file name
     csv_file = 'vehicle_sales.csv'
@@ -142,22 +91,6 @@ def main():
         ).reset_index()
         yearly_summary['Avg_Price'] = yearly_summary['Avg_Price'].round(2)
         print(yearly_summary.to_string(index=False))
-        
-        # Demonstrate py-linq analysis
-        print("\n" + "=" * 80)
-        print("Analysis Using py-linq:")
-        print("=" * 80)
-        linq_results = analyze_with_py_linq(csv_file)
-        
-        if linq_results:
-            print(f"\nTotal unique groups (py-linq): {len(linq_results)}")
-            print("\nDetailed Statistics by Year, Make, and Model (using py-linq):")
-            print("-" * 80)
-            print(f"{'Year':<6} {'Make':<12} {'Model':<12} {'Vehicles':<10} {'Avg Price':<12}")
-            print("-" * 80)
-            for record in linq_results:
-                print(f"{record['Year']:<6} {record['Make']:<12} {record['Model']:<12} "
-                      f"{record['Number_of_Vehicles']:<10} ${record['Average_Selling_Price']:<11.2f}")
 
 if __name__ == "__main__":
     main()
